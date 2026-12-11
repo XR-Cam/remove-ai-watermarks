@@ -1,0 +1,5 @@
+# Windows batch files need CRLF; shell scripts need LF.
+*.bat text eol=crlf
+*.sh text eol=lf
+*.ico binary
+*.png binary

@@ -1,0 +1,33 @@
+[project]
+name = "raiw-gui"
+version = "0.1.0"
+description = "Desktop GUI for the remove-ai-watermarks command-line tool"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+# The GUI only needs Qt. It runs the remove-ai-watermarks CLI in a child process,
+# so the CLI's heavy optional extras stay in the CLI's own environment.
+dependencies = ["PySide6>=6.6,<7"]
+
+[project.scripts]
+raiw-gui = "raiw_gui.app:main"
+
+[project.gui-scripts]
+raiw-gui-windowed = "raiw_gui.app:main"
+
+[dependency-groups]
+build = ["pyinstaller>=6.10"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["raiw_gui"]
+
+[tool.ruff]
+extend = "../pyproject.toml"
+
+[tool.ruff.lint.extend-per-file-ignores]
+# subprocess calls use fixed argv lists without a shell.
+"raiw_gui/*.py" = ["S603", "S607"]

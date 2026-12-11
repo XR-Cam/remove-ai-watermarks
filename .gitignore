@@ -75,3 +75,13 @@ gfpgan/
 /.opencode/
 /opencode.json
 /opencode.jsonc
+
+# Desktop GUI (gui/): its local environment and PyInstaller build outputs
+gui/.venv/
+gui/build/
+gui/dist/
+raiw_gui_smoke.txt
+
+# Model weights downloaded by the tool (DiffSynth defaults to ./models): many GB, never commit
+gui/models/
+/models/

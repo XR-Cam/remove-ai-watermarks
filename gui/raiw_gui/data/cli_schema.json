@@ -1,0 +1,5472 @@
+{
+ "version": "0.88.0",
+ "commands": [
+  {
+   "path": [
+    "visible"
+   ],
+   "help": "Remove a known visible AI watermark from an image.\n\n    Finds registered marks in their expected areas and removes them by localizing\n    each mark to a mask, then filling that mask with the selected ``--backend``.\n    ``--mark auto`` removes every detected registry entry in one pass. Run\n    ``--help`` to see the current mark keys. For arbitrary logos and objects, use\n    ``erase``.",
+   "short": "Remove a known visible AI watermark from an image.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean.<ext>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "detect",
+     "param": "option",
+     "opts": [
+      "--detect"
+     ],
+     "secondary": [
+      "--no-detect"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Detect watermark before removal.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "mark",
+     "param": "option",
+     "opts": [
+      "--mark"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Which known visible mark to target (auto picks every detected mark). The fill backend is chosen by --backend (default auto).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "gemini",
+      "doubao",
+      "jimeng",
+      "qwen",
+      "wan",
+      "kling",
+      "yuanbao",
+      "dola",
+      "workbuddy",
+      "samsung",
+      "runninghub",
+      "baidu",
+      "liblib",
+      "liblib_pill",
+      "microsoft",
+      "generic_ai_label",
+      "openart",
+      "genspark",
+      "mindvideo",
+      "higgsfield",
+      "capcut",
+      "jianying",
+      "meta_ai",
+      "dreamina",
+      "tiktok_ai",
+      "vivo_ai",
+      "jimeng_pill"
+     ]
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Fill backend for visible-mark removal (localize -> fill). auto: best available, LaMa > MI-GAN > cv2 (a learned backend needs the 'lama' or 'migan' extra; else cv2, with a warning). cv2: classical inpaint (no model download, smears texture). migan: MI-GAN ONNX (light, ~1 GB, the memory-tight pick). lama: big-LaMa ONNX (best quality, ~4.7 GB).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "sensitivity",
+     "param": "option",
+     "opts": [
+      "--sensitivity"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "How hard to trust a borderline mark. auto: relax a mark only when metadata or a same-product sibling mark corroborates it (safe; clean images untouched). strict: high-precision visual gate only, never relaxed. To act on a mark YOU can see but the detector missed, use 'erase --region' or '--mark <name> --no-detect' rather than a blanket relaxation.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "strict"
+     ]
+    },
+    {
+     "name": "strip_metadata",
+     "param": "option",
+     "opts": [
+      "--strip-metadata"
+     ],
+     "secondary": [
+      "--keep-metadata"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Strip AI metadata from output.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "erase"
+   ],
+   "help": "Erase arbitrary region(s) from an image or video via inpainting.\n\n    Universal and position-agnostic: removes any logo / watermark / object inside\n    the boxes you pass, regardless of color or location. Runs on CPU. Use this\n    for marks the dedicated ``visible`` registry does not cover.",
+   "short": "Erase arbitrary region(s) from an image or video via inpainting.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "regions",
+     "param": "option",
+     "opts": [
+      "--region"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": true,
+     "required": true,
+     "help": "x,y,w,h box to erase (repeatable).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "frames",
+     "param": "option",
+     "opts": [
+      "--frames"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Inclusive 0-based START:END frame range when erasing a video clip.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "track",
+     "param": "option",
+     "opts": [
+      "--track"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Track moving watermark/object box(es) across video frames from the starting frame.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean.<ext>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Inpaint backend. auto: best installed (LaMa > MI-GAN > cv2). cv2: instant, no model download. migan: light ONNX MI-GAN, ~1 GB RAM (extra 'migan'). lama: big-LaMa, best quality, ~4.7 GB RAM (extra 'lama').",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "dilate",
+     "param": "option",
+     "opts": [
+      "--dilate"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Grow the box by this many px before inpainting.",
+     "hidden": false,
+     "default": 3,
+     "kind": "int"
+    },
+    {
+     "name": "strip_metadata",
+     "param": "option",
+     "opts": [
+      "--strip-metadata"
+     ],
+     "secondary": [
+      "--keep-metadata"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Strip AI metadata from output.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit JSON output when erasing video.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "invisible"
+   ],
+   "help": "Attempt to disrupt invisible AI watermarks through pixel regeneration.\n\n    Regenerates the pixels with the two-stage diffusion profile. CUDA-only:\n    pip install 'remove-ai-watermarks[qwen-zimage]'",
+   "short": "Attempt to disrupt invisible AI watermarks through pixel regeneration.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean.<ext>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "strength",
+     "param": "option",
+     "opts": [
+      "--strength"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Denoising strength (0.0-1.0). Default: profile-adaptive (qwen-zimage uses resolution-adaptive denoise, with flat OpenAI 0.15625 / Google 0.35 / Microsoft InvisMark 0.15 / Meta Content Seal 0.1 floors; qwen21-zimage uses the same curve and floors with OpenAI 0.2, local quality acceptance and Google 0.45; sdxl-zimage uses OpenAI 0.15 / Google 0.5 / unknown 0.5; chroma-zimage uses OpenAI 0.2 / Microsoft 0.125 / Google 0.5 / Meta 0.17, from the C2PA issuer).",
+     "hidden": false,
+     "default": null,
+     "kind": "float"
+    },
+    {
+     "name": "vendor",
+     "param": "option",
+     "opts": [
+      "--vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Strength cohort for the invisible-removal default, and it implies the scrub runs even without a local signal: naming the cohort asserts the pixel watermark is present. auto: derive from C2PA provenance, else resolution-adaptive. Set explicitly when the source is known but unreadable (e.g. meta for Muse Image Content Seal, which never carries C2PA).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "openai",
+      "google",
+      "microsoft",
+      "meta",
+      "amazon",
+      "bfl"
+     ]
+    },
+    {
+     "name": "pipeline",
+     "param": "option",
+     "opts": [
+      "--pipeline"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Pipeline profile. qwen-zimage (DEFAULT, Apache-2.0) = Qwen-Image-2512 + Lightning + Canny, followed by SAM-masked Z-Image face repair; qwen21-zimage (NON-COMMERCIAL / PERSONAL & RESEARCH USE ONLY under the Qwen Research License) = Qwen-Image-2.1 + texture-fix VAE + Canny + the same Z-Image face stage; sdxl-zimage = the same recipe and the same face stage on an SDXL global pass, which needs more denoise; chroma-zimage = the same face stage on an Apache-2.0 Chroma1 global pass; auto = pick the commercial-safe engine from the provenance (sdxl-zimage for Google, chroma-zimage for Microsoft, qwen-zimage for OpenAI/Meta/unknown). All are CUDA-ONLY -- install the qwen-zimage extra. There is no CPU or MPS profile for invisible-watermark removal.",
+     "hidden": false,
+     "default": "qwen-zimage",
+     "kind": "choice",
+     "choices": [
+      "qwen-zimage",
+      "qwen21-zimage",
+      "sdxl-zimage",
+      "chroma-zimage",
+      "auto"
+     ]
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Random seed for reproducibility. Default 0: all profiles are certified at a fixed seed, because SynthID removal near the strength floor is seed-dependent.",
+     "hidden": false,
+     "default": null,
+     "kind": "int"
+    },
+    {
+     "name": "hf_token",
+     "param": "option",
+     "opts": [
+      "--hf-token"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Hugging Face API token.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "max_resolution",
+     "param": "option",
+     "opts": [
+      "--max-resolution"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Cap long side (px) before diffusion; 0 = native and preserves the most detail. Raise only on GPU OOM.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "controlnet_scale",
+     "param": "option",
+     "opts": [
+      "--controlnet-scale"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Canny ControlNet conditioning scale on the global stage (structure/text preservation strength). Higher = closer to original structure.",
+     "hidden": false,
+     "default": 1.0,
+     "kind": "float"
+    },
+    {
+     "name": "adaptive_polish",
+     "param": "option",
+     "opts": [
+      "--adaptive-polish"
+     ],
+     "secondary": [
+      "--no-adaptive-polish"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Restore the input's detail level after removal (capped unsharp + edge-masked grain targeting the input's sharpness, sparing text), countering the over-smoothed look. Unset follows the profile: ON for sdxl-zimage, OFF for qwen-zimage, whose upstream-matching output is left unchanged. It self-limits where there is no detail deficit (text/flat graphics).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "tile",
+     "param": "option",
+     "opts": [
+      "--tile"
+     ],
+     "secondary": [
+      "--no-tile"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process large images in overlapping tiles instead of one forward pass. This keeps the input's native dimensions instead of applying --max-resolution, but still regenerates every tile. Engages only when the long side exceeds --tile-size. Default off.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "tile_size",
+     "param": "option",
+     "opts": [
+      "--tile-size"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Tile dimension in px for --tile. Default 1024.",
+     "hidden": false,
+     "default": 1024,
+     "kind": "int"
+    },
+    {
+     "name": "tile_overlap",
+     "param": "option",
+     "opts": [
+      "--tile-overlap"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Overlap between adjacent tiles in px (feather-blended, no seam). Default 128.",
+     "hidden": false,
+     "default": 128,
+     "kind": "int"
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [
+      "--no-force"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Run the diffusion scrub even when no invisible AI watermark is locally detectable. Default: skip it (regeneration only degrades a clean image; a skip never claims the image is watermark-free -- this package has no local SynthID pixel decoder).",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "cpu_offload",
+     "param": "option",
+     "opts": [
+      "--cpu-offload"
+     ],
+     "secondary": [
+      "--no-cpu-offload"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Offload model components to CPU between CUDA calls instead of keeping the whole pipeline in VRAM, at the cost of speed. Forces the face stack to offload instead of using automatic residency, on every profile. It reaches the global stack of qwen-zimage, qwen21-zimage, and sdxl-zimage, which also stream theirs automatically on a card too small to hold it; chroma-zimage keeps its global stack resident either way.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "metadata"
+   ],
+   "help": "Check or remove AI-generation metadata (images, video, and audio).\n\n    Strips EXIF AI tags, PNG text chunks, C2PA provenance manifests, and the\n    China TC260 AIGC label. Beyond images (PNG/JPEG/WebP/GIF/AVIF/HEIF/JXL/TIFF/DNG)\n    it also strips provenance metadata from MP4/MOV/M4V/M4A containers and, via ffmpeg,\n    from WebM/MKV/MKA/AVI/FLV/MP3/WAV/FLAC/OGG/OGA/Opus/AAC. The coded image,\n    audio, and video data are left untouched.",
+   "short": "Check or remove AI-generation metadata (images, video, and audio).",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "check",
+     "param": "option",
+     "opts": [
+      "--check"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Check for AI metadata (don't modify).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "remove",
+     "param": "option",
+     "opts": [
+      "--remove"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Remove AI metadata.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: overwrite source).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "keep_standard",
+     "param": "option",
+     "opts": [
+      "--keep-standard"
+     ],
+     "secondary": [
+      "--remove-all"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Keep standard metadata (Author, Title, etc.).",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "audio",
+    "identify"
+   ],
+   "help": "Inspect a selected audio track with compatible optional decoders.",
+   "short": "Inspect a selected audio track with compatible optional decoders.",
+   "params": [
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "no_invisible",
+     "param": "option",
+     "opts": [
+      "--no-invisible"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Inspect metadata and stream geometry without audio watermark models.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "stream",
+     "param": "option",
+     "opts": [
+      "--stream"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Audio track ordinal, starting at zero.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the report as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "audio",
+    "metadata"
+   ],
+   "help": "Check or remove AI metadata without re-encoding audio samples.",
+   "short": "Check or remove AI metadata without re-encoding audio samples.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "check",
+     "param": "option",
+     "opts": [
+      "--check"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Check for AI metadata (don't modify).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "remove",
+     "param": "option",
+     "opts": [
+      "--remove"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Remove AI metadata.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output audio path (default: <source_stem>_clean<suffix>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "keep_standard",
+     "param": "option",
+     "opts": [
+      "--keep-standard"
+     ],
+     "secondary": [
+      "--remove-all"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Keep standard metadata.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the report or result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "audio",
+    "invisible"
+   ],
+   "help": "Apply an audio processing profile, keeping verification explicit.",
+   "short": "Apply an audio processing profile, keeping verification explicit.",
+   "params": [
+    {
+     "name": "method",
+     "param": "option",
+     "opts": [
+      "--method"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Select automatically, or choose spectral, EnCodec, combined, 44.1 kHz DAC, or 44.1 kHz SNAC (fast on Apple Silicon MPS).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "spectral",
+      "encodec",
+      "combined",
+      "dac",
+      "snac"
+     ]
+    },
+    {
+     "name": "vocoder_device",
+     "param": "option",
+     "opts": [
+      "--vocoder-device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Neural audio inference device for DAC, SNAC, EnCodec, and combined; spectral requires cpu.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cpu",
+      "mps",
+      "cuda"
+     ]
+    },
+    {
+     "name": "vendor",
+     "param": "option",
+     "opts": [
+      "--vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known source vendor when metadata was stripped; selects a wideband profile (e.g. DAC) and authorizes scrubbing without --allow-unverified.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "google",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "openai",
+      "cartesia",
+      "meta",
+      "resemble",
+      "microsoft",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "amazon",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "allow_unverified",
+     "param": "option",
+     "opts": [
+      "--allow-unverified"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process without a local source-positive decoder match (or with --no-verify), keeping the quality gate active.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output WAV, FLAC, MP3, M4A, OGG, OGA, Opus, AAC, or MKA, default SOURCE_processed.wav.",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Force processing even without a local source-positive match or when final decoder/quality checks fail.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "verify",
+     "param": "option",
+     "opts": [
+      "--verify"
+     ],
+     "secondary": [
+      "--no-verify"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Check selected compatible models before and after; disabling requires --allow-unverified or --force.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "stream",
+     "param": "option",
+     "opts": [
+      "--stream"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Audio track ordinal, starting at zero.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "low_memory",
+     "param": "option",
+     "opts": [
+      "--low-memory"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Evict cached neural audio models and empty GPU/MPS caches after processing.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "audio",
+    "all"
+   ],
+   "help": "Remove AI metadata and optionally clean compatible audio watermarks.",
+   "short": "Remove AI metadata and optionally clean compatible audio watermarks.",
+   "params": [
+    {
+     "name": "method",
+     "param": "option",
+     "opts": [
+      "--method"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Select automatically, or choose spectral, EnCodec, combined, 44.1 kHz DAC, or 44.1 kHz SNAC (fast on Apple Silicon MPS).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "spectral",
+      "encodec",
+      "combined",
+      "dac",
+      "snac"
+     ]
+    },
+    {
+     "name": "vocoder_device",
+     "param": "option",
+     "opts": [
+      "--vocoder-device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Neural audio inference device for DAC, SNAC, EnCodec, and combined; spectral requires cpu.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cpu",
+      "mps",
+      "cuda"
+     ]
+    },
+    {
+     "name": "vendor",
+     "param": "option",
+     "opts": [
+      "--vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known source vendor when metadata was stripped; selects a wideband profile (e.g. DAC) and authorizes scrubbing without --allow-unverified.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "google",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "openai",
+      "cartesia",
+      "meta",
+      "resemble",
+      "microsoft",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "amazon",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "allow_unverified",
+     "param": "option",
+     "opts": [
+      "--allow-unverified"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process without a local source-positive decoder match (or with --no-verify), keeping the quality gate active.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output audio path (default: <source_stem>_clean<suffix>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "invisible",
+     "param": "option",
+     "opts": [
+      "--invisible"
+     ],
+     "secondary": [
+      "--no-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Opt into compatible audio-watermark inspection and removal.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Force audio processing when --invisible is set even if unverified or failing final decoder/quality checks.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "verify",
+     "param": "option",
+     "opts": [
+      "--verify"
+     ],
+     "secondary": [
+      "--no-verify"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Check selected compatible models before and after when --invisible is set.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "stream",
+     "param": "option",
+     "opts": [
+      "--stream"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Audio track ordinal, starting at zero.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "keep_standard",
+     "param": "option",
+     "opts": [
+      "--keep-standard"
+     ],
+     "secondary": [
+      "--remove-all"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Keep standard metadata.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "low_memory",
+     "param": "option",
+     "opts": [
+      "--low-memory"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Evict cached neural audio models and empty GPU/MPS caches after processing.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "audio",
+    "batch"
+   ],
+   "help": "Process every supported audio file in a directory.",
+   "short": "Process every supported audio file in a directory.",
+   "params": [
+    {
+     "name": "method",
+     "param": "option",
+     "opts": [
+      "--method"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Select automatically, or choose spectral, EnCodec, combined, 44.1 kHz DAC, or 44.1 kHz SNAC (fast on Apple Silicon MPS).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "spectral",
+      "encodec",
+      "combined",
+      "dac",
+      "snac"
+     ]
+    },
+    {
+     "name": "vocoder_device",
+     "param": "option",
+     "opts": [
+      "--vocoder-device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Neural audio inference device for DAC, SNAC, EnCodec, and combined; spectral requires cpu.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cpu",
+      "mps",
+      "cuda"
+     ]
+    },
+    {
+     "name": "vendor",
+     "param": "option",
+     "opts": [
+      "--vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known source vendor when metadata was stripped; selects a wideband profile (e.g. DAC) and authorizes scrubbing without --allow-unverified.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "google",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "openai",
+      "cartesia",
+      "meta",
+      "resemble",
+      "microsoft",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "amazon",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "allow_unverified",
+     "param": "option",
+     "opts": [
+      "--allow-unverified"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process without a local source-positive decoder match (or with --no-verify), keeping the quality gate active.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "directory",
+     "param": "argument",
+     "opts": [
+      "directory"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": true
+    },
+    {
+     "name": "output_dir",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output-dir"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output directory (default: <directory>_clean).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "mode",
+     "param": "option",
+     "opts": [
+      "--mode"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Audio batch processing mode.",
+     "hidden": false,
+     "default": "all",
+     "kind": "choice",
+     "choices": [
+      "all",
+      "metadata"
+     ]
+    },
+    {
+     "name": "invisible",
+     "param": "option",
+     "opts": [
+      "--invisible"
+     ],
+     "secondary": [
+      "--no-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Opt into compatible audio-watermark inspection and removal in all mode.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Force audio processing when --invisible is set even if unverified or failing final decoder/quality checks.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "verify",
+     "param": "option",
+     "opts": [
+      "--verify"
+     ],
+     "secondary": [
+      "--no-verify"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Check selected compatible models before and after when --invisible is set.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "keep_standard",
+     "param": "option",
+     "opts": [
+      "--keep-standard"
+     ],
+     "secondary": [
+      "--remove-all"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Keep standard metadata.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "low_memory",
+     "param": "option",
+     "opts": [
+      "--low-memory"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Evict cached neural audio models and empty GPU/MPS caches after each file.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the batch summary as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "message",
+    "identify"
+   ],
+   "help": "Compare all video frames with an independently known encoder message.",
+   "short": "Compare all video frames with an independently known encoder message.",
+   "params": [
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": "videoseal",
+     "kind": "choice",
+     "choices": [
+      "videoseal",
+      "pixelseal",
+      "chunkyseal"
+     ]
+    },
+    {
+     "name": "reference",
+     "param": "option",
+     "opts": [
+      "--reference"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": "Independent encoder message hex (64 hex digits for videoseal/pixelseal, 256 for chunkyseal).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit hash-bound known-message evidence as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "message",
+    "detect"
+   ],
+   "help": "Check a video for blind VideoSeal, PixelSeal, or ChunkySeal presence without a known hex key.",
+   "short": "Check a video for blind VideoSeal, PixelSeal, or ChunkySeal presence without a known hex key.",
+   "params": [
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": "videoseal",
+     "kind": "choice",
+     "choices": [
+      "videoseal",
+      "pixelseal",
+      "chunkyseal"
+     ]
+    },
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit blind presence evidence as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "message",
+    "remove"
+   ],
+   "help": "Process a known target, verifying the delivered file before publication.",
+   "short": "Process a known target, verifying the delivered file before publication.",
+   "params": [
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": "videoseal",
+     "kind": "choice",
+     "choices": [
+      "videoseal",
+      "pixelseal",
+      "chunkyseal"
+     ]
+    },
+    {
+     "name": "reference",
+     "param": "option",
+     "opts": [
+      "--reference"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": "Independent encoder message hex (64 hex digits for videoseal/pixelseal, 256 for chunkyseal).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output MP4, MOV, M4V, MKV, WebM, AVI, or FLV.",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "method",
+     "param": "option",
+     "opts": [
+      "--method"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "codec",
+      "vae"
+     ]
+    },
+    {
+     "name": "noise_std",
+     "param": "option",
+     "opts": [
+      "--noise-std"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Explicit VAE noise; requires --method vae.",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "name": "long_side",
+     "param": "option",
+     "opts": [
+      "--long-side"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": 512,
+     "kind": "int",
+     "min": 8,
+     "max": null
+    },
+    {
+     "name": "device",
+     "param": "option",
+     "opts": [
+      "--device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cpu",
+      "cuda",
+      "mps"
+     ]
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Permit a final unverified or still-matching candidate.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "verify",
+     "param": "option",
+     "opts": [
+      "--verify"
+     ],
+     "secondary": [
+      "--no-verify"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Saved-file checks; disabling requires --force.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the result and delivered-file quality as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "audio"
+   ],
+   "help": "Process one or all audio tracks while preserving encoded video and untouched tracks.",
+   "short": "Process one or all audio tracks while preserving encoded video and untouched tracks.",
+   "params": [
+    {
+     "name": "method",
+     "param": "option",
+     "opts": [
+      "--method"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Select automatically, or choose spectral, EnCodec, combined, 44.1 kHz DAC, or 44.1 kHz SNAC (fast on Apple Silicon MPS).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "spectral",
+      "encodec",
+      "combined",
+      "dac",
+      "snac"
+     ]
+    },
+    {
+     "name": "vocoder_device",
+     "param": "option",
+     "opts": [
+      "--vocoder-device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Neural audio inference device for DAC, SNAC, EnCodec, and combined; spectral requires cpu.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cpu",
+      "mps",
+      "cuda"
+     ]
+    },
+    {
+     "name": "vendor",
+     "param": "option",
+     "opts": [
+      "--vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known source vendor when metadata was stripped; selects a wideband profile (e.g. DAC) and authorizes scrubbing without --allow-unverified.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "google",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "openai",
+      "cartesia",
+      "meta",
+      "resemble",
+      "microsoft",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "amazon",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "scheme",
+     "param": "option",
+     "opts": [
+      "--scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "allow_unverified",
+     "param": "option",
+     "opts": [
+      "--allow-unverified"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process without a local source-positive decoder match (or with --no-verify), keeping the quality gate active.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output MKV/MOV/AVI with PCM, MP4 with AAC (also M4V/FLV), or WebM with Opus, default SOURCE_audio_processed.mkv.",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "streams",
+     "param": "option",
+     "opts": [
+      "--stream"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": true,
+     "required": false,
+     "help": "Zero-based audio stream ordinal to inspect/clean (repeatable; default: inspect all tracks and clean every watermarked track).",
+     "hidden": false,
+     "default": null,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Force processing even without a local source-positive match or when final decoder/quality checks fail.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "verify",
+     "param": "option",
+     "opts": [
+      "--verify"
+     ],
+     "secondary": [
+      "--no-verify"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Verify selected compatible models; disabling requires --allow-unverified or --force.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the delivered-video report as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "identify"
+   ],
+   "help": "Identify supported provenance, visible AI marks, and optional public invisible marks in video.",
+   "short": "Identify supported provenance, visible AI marks, and optional public invisible marks in video.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "no_visible",
+     "param": "option",
+     "opts": [
+      "--no-visible"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Skip visible-mark detection; inspect metadata only.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio",
+     "param": "option",
+     "opts": [
+      "--audio"
+     ],
+     "secondary": [
+      "--no-audio"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Inspect audio streams with compatible public decoders.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_scheme",
+     "param": "option",
+     "opts": [
+      "--audio-scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "invisible",
+     "param": "option",
+     "opts": [
+      "--invisible"
+     ],
+     "secondary": [
+      "--no-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Inspect video frames for blind VideoSeal, PixelSeal, or ChunkySeal watermarks.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "invisible_scheme",
+     "param": "option",
+     "opts": [
+      "--invisible-scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Public video watermark decoder(s) to check when --invisible is set.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "videoseal",
+      "pixelseal",
+      "chunkyseal"
+     ]
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the report as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "metadata"
+   ],
+   "help": "Check or remove AI metadata without transcoding video streams.",
+   "short": "Check or remove AI metadata without transcoding video streams.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "check",
+     "param": "option",
+     "opts": [
+      "--check"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Check for AI metadata (don't modify).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "remove",
+     "param": "option",
+     "opts": [
+      "--remove"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Remove AI metadata.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean with the same container).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "keep_standard",
+     "param": "option",
+     "opts": [
+      "--keep-standard"
+     ],
+     "secondary": [
+      "--remove-all"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Keep standard metadata.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the metadata report or strip result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "invisible"
+   ],
+   "help": "Regenerate video pixels with an explicitly selected profile.",
+   "short": "Regenerate video pixels with an explicitly selected profile.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean with the same container).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "noise_std",
+     "param": "option",
+     "opts": [
+      "--noise-std"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID shared latent-noise strength. Higher values change more detail.",
+     "hidden": false,
+     "default": 0.15,
+     "kind": "float",
+     "min": 0.0,
+     "max": 1.0
+    },
+    {
+     "name": "fps",
+     "param": "option",
+     "opts": [
+      "--fps"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Optional SynthID output frame-rate cap (default: preserve source frame rate).",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 1.0,
+     "max": null
+    },
+    {
+     "name": "batch_size",
+     "param": "option",
+     "opts": [
+      "--batch-size"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID inference batch size; Seedance uses a fixed batch size.",
+     "hidden": false,
+     "default": 4,
+     "kind": "int",
+     "min": 1,
+     "max": null
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID noise seed.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "device",
+     "param": "option",
+     "opts": [
+      "--device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "VAE inference device.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cuda",
+      "mps",
+      "cpu"
+     ]
+    },
+    {
+     "name": "quality",
+     "param": "option",
+     "opts": [
+      "--quality"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output quality; master requires seedance, wan21-synthid, or wan21-seedance.",
+     "hidden": false,
+     "default": "delivery",
+     "kind": "choice",
+     "choices": [
+      "delivery",
+      "master"
+     ]
+    },
+    {
+     "name": "profile",
+     "param": "option",
+     "opts": [
+      "--profile"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Video-pixel profile. 'auto' routes ByteDance/Seedance and SynthID clips automatically.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "synthid",
+      "seedance",
+      "wan21-synthid",
+      "wan21-seedance"
+     ]
+    },
+    {
+     "name": "low_memory",
+     "param": "option",
+     "opts": [
+      "--low-memory"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Evict cached neural models and empty GPU/MPS caches between stages and files.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "encoder",
+     "param": "option",
+     "opts": [
+      "--encoder"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "FFmpeg video encoder backend (auto prefers nvenc or videotoolbox when available).",
+     "hidden": false,
+     "default": "software",
+     "kind": "choice",
+     "choices": [
+      "software",
+      "auto",
+      "videotoolbox",
+      "nvenc"
+     ]
+    },
+    {
+     "name": "audio_invisible",
+     "param": "option",
+     "opts": [
+      "--audio-invisible"
+     ],
+     "secondary": [
+      "--no-audio-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Clean SynthID or compatible audio watermarks on the output audio track(s) when present (automatic by default).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_vendor",
+     "param": "option",
+     "opts": [
+      "--audio-vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known audio vendor when metadata was stripped.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "google",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "openai",
+      "cartesia",
+      "meta",
+      "resemble",
+      "microsoft",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "amazon",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "audio_streams",
+     "param": "option",
+     "opts": [
+      "--audio-stream"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": true,
+     "required": false,
+     "help": "Restrict audio processing to specific zero-based audio stream ordinals (repeatable).",
+     "hidden": false,
+     "default": null,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the regeneration result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "visible"
+   ],
+   "help": "Remove a temporally stable visible AI wordmark from video.",
+   "short": "Remove a temporally stable visible AI wordmark from video.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean with the same container).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "mark",
+     "param": "option",
+     "opts": [
+      "--mark"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Visible AI mark to remove. Auto scans every supported provider in one decode pass.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "sora",
+      "veo",
+      "dreamina",
+      "jimeng",
+      "jimeng_pill",
+      "seedance",
+      "doubao",
+      "dola",
+      "hailuo",
+      "vidu",
+      "wan",
+      "qwen",
+      "yuanbao",
+      "baidu",
+      "runninghub",
+      "microsoft",
+      "pixverse",
+      "luma",
+      "heygen",
+      "sync_labs",
+      "tiktok_ai",
+      "runway",
+      "higgsfield",
+      "generic_ai_label",
+      "kling"
+     ]
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Per-frame visible-fill backend.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "temporal_consistency",
+     "param": "option",
+     "opts": [
+      "--temporal-consistency"
+     ],
+     "secondary": [
+      "--no-temporal-consistency"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Motion-align adjacent accepted fills to reduce frame-to-frame flicker.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "encoder",
+     "param": "option",
+     "opts": [
+      "--encoder"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "FFmpeg video encoder backend (auto prefers nvenc or videotoolbox when available).",
+     "hidden": false,
+     "default": "software",
+     "kind": "choice",
+     "choices": [
+      "software",
+      "auto",
+      "videotoolbox",
+      "nvenc"
+     ]
+    },
+    {
+     "name": "strip_metadata",
+     "param": "option",
+     "opts": [
+      "--strip-metadata"
+     ],
+     "secondary": [
+      "--keep-metadata"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Strip AI metadata from the transcoded output.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "trim_bumper",
+     "param": "option",
+     "opts": [
+      "--trim-bumper"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Detect and trim a trailing full-screen static AI outro bumper.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the visible removal result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "erase"
+   ],
+   "help": "Erase user-directed (x,y,w,h) region(s) from a video across all or selected frames.",
+   "short": "Erase user-directed (x,y,w,h) region(s) from a video across all or selected frames.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "regions",
+     "param": "option",
+     "opts": [
+      "--region"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": true,
+     "required": true,
+     "help": "x,y,w,h box to erase (repeatable).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "frames",
+     "param": "option",
+     "opts": [
+      "--frames"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Inclusive 0-based START:END frame range (default: all frames).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "track",
+     "param": "option",
+     "opts": [
+      "--track"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Track moving watermark/object box(es) across video frames from the starting frame.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean with the same container).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Inpaint backend for unrecovered core pixels.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "dilate",
+     "param": "option",
+     "opts": [
+      "--dilate"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Grow each box in pixels.",
+     "hidden": false,
+     "default": 3,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "temporal_consistency",
+     "param": "option",
+     "opts": [
+      "--temporal-consistency"
+     ],
+     "secondary": [
+      "--no-temporal-consistency"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Enable multi-frame YCrCb unblending, optical-flow clean-plate recovery, and temporal stabilization.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "strip_metadata",
+     "param": "option",
+     "opts": [
+      "--strip-metadata"
+     ],
+     "secondary": [
+      "--keep-metadata"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Strip AI metadata from the transcoded output.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "all"
+   ],
+   "help": "Remove stable visible marks, AI metadata, and optional pixel/audio marks from video.",
+   "short": "Remove stable visible marks, AI metadata, and optional pixel/audio marks from video.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean with the same container).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "mark",
+     "param": "option",
+     "opts": [
+      "--mark"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Visible AI mark to remove. Auto scans every supported provider in one decode pass.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "sora",
+      "veo",
+      "dreamina",
+      "jimeng",
+      "jimeng_pill",
+      "seedance",
+      "doubao",
+      "dola",
+      "hailuo",
+      "vidu",
+      "wan",
+      "qwen",
+      "yuanbao",
+      "baidu",
+      "runninghub",
+      "microsoft",
+      "pixverse",
+      "luma",
+      "heygen",
+      "sync_labs",
+      "tiktok_ai",
+      "runway",
+      "higgsfield",
+      "generic_ai_label",
+      "kling"
+     ]
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Per-frame visible-fill backend.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "temporal_consistency",
+     "param": "option",
+     "opts": [
+      "--temporal-consistency"
+     ],
+     "secondary": [
+      "--no-temporal-consistency"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Motion-align adjacent accepted fills to reduce frame-to-frame flicker.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "invisible",
+     "param": "option",
+     "opts": [
+      "--invisible"
+     ],
+     "secondary": [
+      "--no-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Opt into lossy video-pixel regeneration with the selected profile.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "noise_std",
+     "param": "option",
+     "opts": [
+      "--noise-std"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID shared latent-noise strength. Higher values change more detail.",
+     "hidden": false,
+     "default": 0.15,
+     "kind": "float",
+     "min": 0.0,
+     "max": 1.0
+    },
+    {
+     "name": "fps",
+     "param": "option",
+     "opts": [
+      "--fps"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Optional SynthID output frame-rate cap (default: preserve source frame rate).",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 1.0,
+     "max": null
+    },
+    {
+     "name": "batch_size",
+     "param": "option",
+     "opts": [
+      "--batch-size"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID inference batch size; Seedance uses a fixed batch size.",
+     "hidden": false,
+     "default": 4,
+     "kind": "int",
+     "min": 1,
+     "max": null
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID noise seed.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "device",
+     "param": "option",
+     "opts": [
+      "--device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "VAE inference device.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cuda",
+      "mps",
+      "cpu"
+     ]
+    },
+    {
+     "name": "quality",
+     "param": "option",
+     "opts": [
+      "--quality"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output quality; master requires seedance, wan21-synthid, or wan21-seedance.",
+     "hidden": false,
+     "default": "delivery",
+     "kind": "choice",
+     "choices": [
+      "delivery",
+      "master"
+     ]
+    },
+    {
+     "name": "profile",
+     "param": "option",
+     "opts": [
+      "--profile"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Video-pixel profile. 'auto' routes ByteDance/Seedance and SynthID clips automatically.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "synthid",
+      "seedance",
+      "wan21-synthid",
+      "wan21-seedance"
+     ]
+    },
+    {
+     "name": "low_memory",
+     "param": "option",
+     "opts": [
+      "--low-memory"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Evict cached neural models and empty GPU/MPS caches between stages and files.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "encoder",
+     "param": "option",
+     "opts": [
+      "--encoder"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "FFmpeg video encoder backend (auto prefers nvenc or videotoolbox when available).",
+     "hidden": false,
+     "default": "software",
+     "kind": "choice",
+     "choices": [
+      "software",
+      "auto",
+      "videotoolbox",
+      "nvenc"
+     ]
+    },
+    {
+     "name": "audio_invisible",
+     "param": "option",
+     "opts": [
+      "--audio-invisible"
+     ],
+     "secondary": [
+      "--no-audio-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Inspect and clean audio watermarks across all audio streams (automatic when --invisible is enabled).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_scheme",
+     "param": "option",
+     "opts": [
+      "--audio-scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "audio_method",
+     "param": "option",
+     "opts": [
+      "--audio-method"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Audio watermark removal method when --audio-invisible is enabled.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "spectral",
+      "encodec",
+      "combined",
+      "dac",
+      "snac"
+     ]
+    },
+    {
+     "name": "audio_force",
+     "param": "option",
+     "opts": [
+      "--audio-force"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Force audio processing when --audio-invisible is set even if unverified or failing final decoder/quality checks.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_allow_unverified",
+     "param": "option",
+     "opts": [
+      "--audio-allow-unverified"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process without a local source-positive decoder match (or with --no-verify), keeping the quality gate active.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_streams",
+     "param": "option",
+     "opts": [
+      "--audio-stream"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": true,
+     "required": false,
+     "help": "Restrict --audio-invisible inspection/processing to specific zero-based audio stream ordinals (repeatable).",
+     "hidden": false,
+     "default": null,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "audio_vendor",
+     "param": "option",
+     "opts": [
+      "--audio-vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known audio vendor when metadata was stripped; enables wideband audio scrubbing.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "google",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "openai",
+      "cartesia",
+      "meta",
+      "resemble",
+      "microsoft",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "amazon",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "trim_bumper",
+     "param": "option",
+     "opts": [
+      "--trim-bumper"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Detect and trim a trailing full-screen static AI outro bumper.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the complete video cleaning result as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "video",
+    "batch"
+   ],
+   "help": "Process every supported video in a directory.",
+   "short": "Process every supported video in a directory.",
+   "params": [
+    {
+     "name": "directory",
+     "param": "argument",
+     "opts": [
+      "directory"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": true
+    },
+    {
+     "name": "output_dir",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output-dir"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output directory (default: <directory>_clean).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "mode",
+     "param": "option",
+     "opts": [
+      "--mode"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Video processing mode.",
+     "hidden": false,
+     "default": "all",
+     "kind": "choice",
+     "choices": [
+      "all",
+      "visible",
+      "metadata"
+     ]
+    },
+    {
+     "name": "mark",
+     "param": "option",
+     "opts": [
+      "--mark"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Visible AI mark to remove. Auto scans every supported provider in one decode pass.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "sora",
+      "veo",
+      "dreamina",
+      "jimeng",
+      "jimeng_pill",
+      "seedance",
+      "doubao",
+      "dola",
+      "hailuo",
+      "vidu",
+      "wan",
+      "qwen",
+      "yuanbao",
+      "baidu",
+      "runninghub",
+      "microsoft",
+      "pixverse",
+      "luma",
+      "heygen",
+      "sync_labs",
+      "tiktok_ai",
+      "runway",
+      "higgsfield",
+      "generic_ai_label",
+      "kling"
+     ]
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Per-frame visible-fill backend.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "temporal_consistency",
+     "param": "option",
+     "opts": [
+      "--temporal-consistency"
+     ],
+     "secondary": [
+      "--no-temporal-consistency"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Motion-align adjacent accepted fills to reduce frame-to-frame flicker.",
+     "hidden": false,
+     "default": true,
+     "kind": "bool"
+    },
+    {
+     "name": "invisible",
+     "param": "option",
+     "opts": [
+      "--invisible"
+     ],
+     "secondary": [
+      "--no-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Opt into lossy video-pixel regeneration with the selected profile in all mode.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "noise_std",
+     "param": "option",
+     "opts": [
+      "--noise-std"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID shared latent-noise strength. Higher values change more detail.",
+     "hidden": false,
+     "default": 0.15,
+     "kind": "float",
+     "min": 0.0,
+     "max": 1.0
+    },
+    {
+     "name": "fps",
+     "param": "option",
+     "opts": [
+      "--fps"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Optional SynthID output frame-rate cap (default: preserve source frame rate).",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 1.0,
+     "max": null
+    },
+    {
+     "name": "batch_size",
+     "param": "option",
+     "opts": [
+      "--batch-size"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID inference batch size; Seedance uses a fixed batch size.",
+     "hidden": false,
+     "default": 4,
+     "kind": "int",
+     "min": 1,
+     "max": null
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "SynthID noise seed.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "device",
+     "param": "option",
+     "opts": [
+      "--device"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "VAE inference device.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cuda",
+      "mps",
+      "cpu"
+     ]
+    },
+    {
+     "name": "quality",
+     "param": "option",
+     "opts": [
+      "--quality"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output quality; master requires seedance, wan21-synthid, or wan21-seedance.",
+     "hidden": false,
+     "default": "delivery",
+     "kind": "choice",
+     "choices": [
+      "delivery",
+      "master"
+     ]
+    },
+    {
+     "name": "profile",
+     "param": "option",
+     "opts": [
+      "--profile"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Video-pixel profile. 'auto' routes ByteDance/Seedance and SynthID clips automatically.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "synthid",
+      "seedance",
+      "wan21-synthid",
+      "wan21-seedance"
+     ]
+    },
+    {
+     "name": "low_memory",
+     "param": "option",
+     "opts": [
+      "--low-memory"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Evict cached neural models and empty GPU/MPS caches between stages and files.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "encoder",
+     "param": "option",
+     "opts": [
+      "--encoder"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "FFmpeg video encoder backend (auto prefers nvenc or videotoolbox when available).",
+     "hidden": false,
+     "default": "software",
+     "kind": "choice",
+     "choices": [
+      "software",
+      "auto",
+      "videotoolbox",
+      "nvenc"
+     ]
+    },
+    {
+     "name": "audio_invisible",
+     "param": "option",
+     "opts": [
+      "--audio-invisible"
+     ],
+     "secondary": [
+      "--no-audio-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Inspect and clean audio watermarks across all audio streams (automatic when --invisible is enabled).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_scheme",
+     "param": "option",
+     "opts": [
+      "--audio-scheme"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Compatible public models to check; auto checks installed models, all requests every named model.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "audioseal",
+      "wavmark",
+      "perth",
+      "silentcipher",
+      "all",
+      "auto"
+     ]
+    },
+    {
+     "name": "audio_method",
+     "param": "option",
+     "opts": [
+      "--audio-method"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Audio watermark removal method when --audio-invisible is enabled.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "spectral",
+      "encodec",
+      "combined",
+      "dac",
+      "snac"
+     ]
+    },
+    {
+     "name": "audio_force",
+     "param": "option",
+     "opts": [
+      "--audio-force"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Force audio processing when --audio-invisible is set even if unverified or failing final decoder/quality checks.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_allow_unverified",
+     "param": "option",
+     "opts": [
+      "--audio-allow-unverified"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process without a local source-positive decoder match (or with --no-verify), keeping the quality gate active.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "audio_streams",
+     "param": "option",
+     "opts": [
+      "--audio-stream"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": true,
+     "required": false,
+     "help": "Restrict --audio-invisible inspection/processing to specific zero-based audio stream ordinals (repeatable).",
+     "hidden": false,
+     "default": null,
+     "kind": "int",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "audio_vendor",
+     "param": "option",
+     "opts": [
+      "--audio-vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known audio vendor when metadata was stripped; enables wideband audio scrubbing.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "google",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "openai",
+      "cartesia",
+      "meta",
+      "resemble",
+      "microsoft",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "amazon",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the video batch summary as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "text",
+    "identify"
+   ],
+   "help": "Identify C2PA text/HTML wrappers, VSRMark soft bindings, and Unicode steganography in text.",
+   "short": "Identify C2PA text/HTML wrappers, VSRMark soft bindings, and Unicode steganography in text.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the report as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "text",
+    "metadata"
+   ],
+   "help": "Check or remove C2PA text/HTML wrappers, VSRMark soft bindings, and Unicode steganography.",
+   "short": "Check or remove C2PA text/HTML wrappers, VSRMark soft bindings, and Unicode steganography.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "check",
+     "param": "option",
+     "opts": [
+      "--check"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Check for AI text metadata and steganography (don't modify).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "remove",
+     "param": "option",
+     "opts": [
+      "--remove"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Remove AI text metadata and steganography.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean.<ext>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    }
+   ]
+  },
+  {
+   "path": [
+    "text",
+    "invisible"
+   ],
+   "help": "Remove statistical token watermarks by regenerating unlocked prose spans.",
+   "short": "Remove statistical token watermarks by regenerating unlocked prose spans.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean.<ext>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "allow_partial",
+     "param": "option",
+     "opts": [
+      "--allow-partial"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Keep rejected prose unchanged and report partial regeneration.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "rewriter_backend",
+     "param": "option",
+     "opts": [
+      "--rewriter-backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": "transformers",
+     "kind": "choice",
+     "choices": [
+      "transformers",
+      "mlx",
+      "ollama",
+      "api"
+     ]
+    },
+    {
+     "name": "rewriter_model",
+     "param": "option",
+     "opts": [
+      "--rewriter-model"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Checkpoint path or model ID for the selected backend.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "ollama_url",
+     "param": "option",
+     "opts": [
+      "--ollama-url"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Local Ollama Chat Completions base URL (default: http://127.0.0.1:11434/v1).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "ollama_timeout",
+     "param": "option",
+     "opts": [
+      "--ollama-timeout"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Ollama timeout per request in seconds (default: 185).",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "strict_residual",
+     "param": "option",
+     "opts": [
+      "--strict-residual"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "With Ollama, regenerate retained sentences in a second pass.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "rewrite_spans",
+     "param": "option",
+     "opts": [
+      "--rewrite-spans"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "With Ollama, allow sentence boundaries to change within prose spans.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "api_url",
+     "param": "option",
+     "opts": [
+      "--api-url"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "OpenAI-compatible Chat Completions base URL for --rewriter-backend api.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "api_key_env",
+     "param": "option",
+     "opts": [
+      "--api-key-env"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Environment variable holding the bearer API key for --rewriter-backend api.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "api_timeout",
+     "param": "option",
+     "opts": [
+      "--api-timeout"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "API timeout per request in seconds (default: 90).",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "verifier_model",
+     "param": "option",
+     "opts": [
+      "--verifier-model"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Model ID for LLM semantic verification with --rewriter-backend api (default: --rewriter-model).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    }
+   ]
+  },
+  {
+   "path": [
+    "text",
+    "all"
+   ],
+   "help": "Strip deterministic text provenance and optionally regenerate prose spans.",
+   "short": "Strip deterministic text provenance and optionally regenerate prose spans.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean.<ext>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "invisible",
+     "param": "option",
+     "opts": [
+      "--invisible"
+     ],
+     "secondary": [
+      "--no-invisible"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Opt into span-protected local prose regeneration for statistical token watermarks.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "allow_partial",
+     "param": "option",
+     "opts": [
+      "--allow-partial"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Keep rejected prose unchanged and report partial regeneration.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "rewriter_backend",
+     "param": "option",
+     "opts": [
+      "--rewriter-backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": null,
+     "hidden": false,
+     "default": "transformers",
+     "kind": "choice",
+     "choices": [
+      "transformers",
+      "mlx",
+      "ollama",
+      "api"
+     ]
+    },
+    {
+     "name": "rewriter_model",
+     "param": "option",
+     "opts": [
+      "--rewriter-model"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Checkpoint path or model ID for the selected backend.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "ollama_url",
+     "param": "option",
+     "opts": [
+      "--ollama-url"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Local Ollama Chat Completions base URL (default: http://127.0.0.1:11434/v1).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "ollama_timeout",
+     "param": "option",
+     "opts": [
+      "--ollama-timeout"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Ollama timeout per request in seconds (default: 185).",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "strict_residual",
+     "param": "option",
+     "opts": [
+      "--strict-residual"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "With Ollama, regenerate retained sentences in a second pass.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "rewrite_spans",
+     "param": "option",
+     "opts": [
+      "--rewrite-spans"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "With Ollama, allow sentence boundaries to change within prose spans.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "api_url",
+     "param": "option",
+     "opts": [
+      "--api-url"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "OpenAI-compatible Chat Completions base URL for --rewriter-backend api.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "api_key_env",
+     "param": "option",
+     "opts": [
+      "--api-key-env"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Environment variable holding the bearer API key for --rewriter-backend api.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "api_timeout",
+     "param": "option",
+     "opts": [
+      "--api-timeout"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "API timeout per request in seconds (default: 90).",
+     "hidden": false,
+     "default": null,
+     "kind": "float",
+     "min": 0,
+     "max": null
+    },
+    {
+     "name": "verifier_model",
+     "param": "option",
+     "opts": [
+      "--verifier-model"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Model ID for LLM semantic verification with --rewriter-backend api (default: --rewriter-model).",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    }
+   ]
+  },
+  {
+   "path": [
+    "identify"
+   ],
+   "help": "Identify where an image was made and what watermarks it carries.\n\n    Aggregates supported C2PA, IPTC, EXIF, XMP, generator, visible-mark, and\n    optional invisible-watermark signals into one provenance verdict. Absence of\n    signals is reported as \"unknown\", never as \"clean\" because stripped metadata\n    leaves no local proof.",
+   "short": "Identify where an image was made and what watermarks it carries.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "no_visible",
+     "param": "option",
+     "opts": [
+      "--no-visible"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Skip pixel-domain detectors (visible sparkle + invisible watermark); metadata-only.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the report as JSON instead of a table.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "classify-source"
+   ],
+   "help": "Classify an image's likely AI provider and model version from pixels.\n\n    Runs the abstaining 10-provider source-pipeline classifier and stacked\n    Stage-2 version head. This is not provenance and does not detect or verify\n    SynthID. identify never starts this command.\n    Install: pip install 'remove-ai-watermarks[source-classify]'",
+   "short": "Classify an image's likely AI provider and model version from pixels.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "as_json",
+     "param": "option",
+     "opts": [
+      "--json"
+     ],
+     "secondary": [],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Emit the source classification as JSON.",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "all"
+   ],
+   "help": "Remove ALL watermarks: visible + invisible + metadata.\n\n    Runs the full pipeline in order:\n      1. Visible watermark removal (Gemini sparkle / text marks, localize -> fill)\n      2. Invisible watermark removal (SynthID etc., diffusion regeneration)\n      3. AI metadata stripping (EXIF, PNG text, C2PA)\n\n    If invisible watermark deps are not installed, skips step 2 with a warning.",
+   "short": "Remove ALL watermarks: visible + invisible + metadata.",
+   "params": [
+    {
+     "name": "source",
+     "param": "argument",
+     "opts": [
+      "source"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "output",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output path (default: <source>_clean.<ext>).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "preset",
+     "param": "option",
+     "opts": [
+      "--preset"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Cleaning preset: lossless-fast (metadata + fast visible), balanced (auto backend + verified signals), or deep-clean (full studio pixel/audio regeneration).",
+     "hidden": false,
+     "default": null,
+     "kind": "choice",
+     "choices": [
+      "lossless-fast",
+      "balanced",
+      "deep-clean"
+     ]
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Fill backend for visible-mark removal (localize -> fill). auto: best available, LaMa > MI-GAN > cv2 (a learned backend needs the 'lama' or 'migan' extra; else cv2, with a warning). cv2: classical inpaint (no model download, smears texture). migan: MI-GAN ONNX (light, ~1 GB, the memory-tight pick). lama: big-LaMa ONNX (best quality, ~4.7 GB).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "sensitivity",
+     "param": "option",
+     "opts": [
+      "--sensitivity"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "How hard to trust a borderline mark. auto: relax a mark only when metadata or a same-product sibling mark corroborates it (safe; clean images untouched). strict: high-precision visual gate only, never relaxed. To act on a mark YOU can see but the detector missed, use 'erase --region' or '--mark <name> --no-detect' rather than a blanket relaxation.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "strict"
+     ]
+    },
+    {
+     "name": "strength",
+     "param": "option",
+     "opts": [
+      "--strength"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Denoising strength (0.0-1.0). Default: profile-adaptive (qwen-zimage uses resolution-adaptive denoise, with flat OpenAI 0.15625 / Google 0.35 / Microsoft InvisMark 0.15 / Meta Content Seal 0.1 floors; qwen21-zimage uses the same curve and floors with OpenAI 0.2, local quality acceptance and Google 0.45; sdxl-zimage uses OpenAI 0.15 / Google 0.5 / unknown 0.5; chroma-zimage uses OpenAI 0.2 / Microsoft 0.125 / Google 0.5 / Meta 0.17, from the C2PA issuer).",
+     "hidden": false,
+     "default": null,
+     "kind": "float"
+    },
+    {
+     "name": "vendor",
+     "param": "option",
+     "opts": [
+      "--vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known AI generator cohort (image: openai, google, microsoft, meta, amazon, bfl; audio/video: google, producer, elevenlabs, suno, udio, openai, cartesia, meta, resemble, microsoft, mirelo, inworld, bytedance, amazon, xai, alibaba, minimax, bfl). Naming the cohort asserts the invisible mark is present and runs the certified scrub even when provenance metadata was already stripped.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "openai",
+      "google",
+      "microsoft",
+      "meta",
+      "amazon",
+      "bfl",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "cartesia",
+      "resemble",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "pipeline",
+     "param": "option",
+     "opts": [
+      "--pipeline"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Pipeline profile. qwen-zimage (DEFAULT, Apache-2.0) = Qwen-Image-2512 + Lightning + Canny, followed by SAM-masked Z-Image face repair; qwen21-zimage (NON-COMMERCIAL / PERSONAL & RESEARCH USE ONLY under the Qwen Research License) = Qwen-Image-2.1 + texture-fix VAE + Canny + the same Z-Image face stage; sdxl-zimage = the same recipe and the same face stage on an SDXL global pass, which needs more denoise; chroma-zimage = the same face stage on an Apache-2.0 Chroma1 global pass; auto = pick the commercial-safe engine from the provenance (sdxl-zimage for Google, chroma-zimage for Microsoft, qwen-zimage for OpenAI/Meta/unknown). All are CUDA-ONLY -- install the qwen-zimage extra. There is no CPU or MPS profile for invisible-watermark removal.",
+     "hidden": false,
+     "default": "qwen-zimage",
+     "kind": "choice",
+     "choices": [
+      "qwen-zimage",
+      "qwen21-zimage",
+      "sdxl-zimage",
+      "chroma-zimage",
+      "auto"
+     ]
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Random seed for reproducibility. Default 0: all profiles are certified at a fixed seed, because SynthID removal near the strength floor is seed-dependent.",
+     "hidden": false,
+     "default": null,
+     "kind": "int"
+    },
+    {
+     "name": "hf_token",
+     "param": "option",
+     "opts": [
+      "--hf-token"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Hugging Face API token.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "max_resolution",
+     "param": "option",
+     "opts": [
+      "--max-resolution"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Cap long side (px) before diffusion; 0 = native and preserves the most detail. Raise only on GPU OOM.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "controlnet_scale",
+     "param": "option",
+     "opts": [
+      "--controlnet-scale"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Canny ControlNet conditioning scale on the global stage (structure/text preservation strength). Higher = closer to original structure.",
+     "hidden": false,
+     "default": 1.0,
+     "kind": "float"
+    },
+    {
+     "name": "adaptive_polish",
+     "param": "option",
+     "opts": [
+      "--adaptive-polish"
+     ],
+     "secondary": [
+      "--no-adaptive-polish"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Restore the input's detail level after removal (capped unsharp + edge-masked grain targeting the input's sharpness, sparing text), countering the over-smoothed look. Unset follows the profile: ON for sdxl-zimage, OFF for qwen-zimage, whose upstream-matching output is left unchanged. It self-limits where there is no detail deficit (text/flat graphics).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "tile",
+     "param": "option",
+     "opts": [
+      "--tile"
+     ],
+     "secondary": [
+      "--no-tile"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process large images in overlapping tiles instead of one forward pass. This keeps the input's native dimensions instead of applying --max-resolution, but still regenerates every tile. Engages only when the long side exceeds --tile-size. Default off.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "tile_size",
+     "param": "option",
+     "opts": [
+      "--tile-size"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Tile dimension in px for --tile. Default 1024.",
+     "hidden": false,
+     "default": 1024,
+     "kind": "int"
+    },
+    {
+     "name": "tile_overlap",
+     "param": "option",
+     "opts": [
+      "--tile-overlap"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Overlap between adjacent tiles in px (feather-blended, no seam). Default 128.",
+     "hidden": false,
+     "default": 128,
+     "kind": "int"
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [
+      "--no-force"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Run the diffusion scrub even when no invisible AI watermark is locally detectable. Default: skip it (regeneration only degrades a clean image; a skip never claims the image is watermark-free -- this package has no local SynthID pixel decoder).",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "cpu_offload",
+     "param": "option",
+     "opts": [
+      "--cpu-offload"
+     ],
+     "secondary": [
+      "--no-cpu-offload"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Offload model components to CPU between CUDA calls instead of keeping the whole pipeline in VRAM, at the cost of speed. Forces the face stack to offload instead of using automatic residency, on every profile. It reaches the global stack of qwen-zimage, qwen21-zimage, and sdxl-zimage, which also stream theirs automatically on a card too small to hold it; chroma-zimage keeps its global stack resident either way.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "batch"
+   ],
+   "help": "Process all supported media files (images, videos, audio, text) in a directory.",
+   "short": "Process all supported media files (images, videos, audio, text) in a directory.",
+   "params": [
+    {
+     "name": "directory",
+     "param": "argument",
+     "opts": [
+      "directory"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": true,
+     "help": null,
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": true
+    },
+    {
+     "name": "output_dir",
+     "param": "option",
+     "opts": [
+      "-o",
+      "--output-dir"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Output directory (default: <dir>_clean/).",
+     "hidden": false,
+     "default": null,
+     "kind": "path",
+     "dir": false
+    },
+    {
+     "name": "mode",
+     "param": "option",
+     "opts": [
+      "--mode"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Processing mode.",
+     "hidden": false,
+     "default": "all",
+     "kind": "choice",
+     "choices": [
+      "visible",
+      "invisible",
+      "metadata",
+      "all"
+     ]
+    },
+    {
+     "name": "preset",
+     "param": "option",
+     "opts": [
+      "--preset"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Cleaning preset: lossless-fast (metadata + fast visible), balanced (auto backend + verified signals), or deep-clean (full studio pixel/audio regeneration).",
+     "hidden": false,
+     "default": null,
+     "kind": "choice",
+     "choices": [
+      "lossless-fast",
+      "balanced",
+      "deep-clean"
+     ]
+    },
+    {
+     "name": "strength",
+     "param": "option",
+     "opts": [
+      "--strength"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Denoising strength (0.0-1.0). Default: profile-adaptive (qwen-zimage uses resolution-adaptive denoise, with flat OpenAI 0.15625 / Google 0.35 / Microsoft InvisMark 0.15 / Meta Content Seal 0.1 floors; qwen21-zimage uses the same curve and floors with OpenAI 0.2, local quality acceptance and Google 0.45; sdxl-zimage uses OpenAI 0.15 / Google 0.5 / unknown 0.5; chroma-zimage uses OpenAI 0.2 / Microsoft 0.125 / Google 0.5 / Meta 0.17, from the C2PA issuer).",
+     "hidden": false,
+     "default": null,
+     "kind": "float"
+    },
+    {
+     "name": "backend",
+     "param": "option",
+     "opts": [
+      "--backend"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Fill backend for visible-mark removal (localize -> fill). auto: best available, LaMa > MI-GAN > cv2 (a learned backend needs the 'lama' or 'migan' extra; else cv2, with a warning). cv2: classical inpaint (no model download, smears texture). migan: MI-GAN ONNX (light, ~1 GB, the memory-tight pick). lama: big-LaMa ONNX (best quality, ~4.7 GB).",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "cv2",
+      "migan",
+      "lama"
+     ]
+    },
+    {
+     "name": "sensitivity",
+     "param": "option",
+     "opts": [
+      "--sensitivity"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "How hard to trust a borderline mark. auto: relax a mark only when metadata or a same-product sibling mark corroborates it (safe; clean images untouched). strict: high-precision visual gate only, never relaxed. To act on a mark YOU can see but the detector missed, use 'erase --region' or '--mark <name> --no-detect' rather than a blanket relaxation.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "strict"
+     ]
+    },
+    {
+     "name": "vendor",
+     "param": "option",
+     "opts": [
+      "--vendor"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Known AI generator cohort (image: openai, google, microsoft, meta, amazon, bfl; audio/video: google, producer, elevenlabs, suno, udio, openai, cartesia, meta, resemble, microsoft, mirelo, inworld, bytedance, amazon, xai, alibaba, minimax, bfl). Naming the cohort asserts the invisible mark is present and runs the certified scrub even when provenance metadata was already stripped.",
+     "hidden": false,
+     "default": "auto",
+     "kind": "choice",
+     "choices": [
+      "auto",
+      "openai",
+      "google",
+      "microsoft",
+      "meta",
+      "amazon",
+      "bfl",
+      "producer",
+      "elevenlabs",
+      "suno",
+      "udio",
+      "cartesia",
+      "resemble",
+      "mirelo",
+      "inworld",
+      "bytedance",
+      "xai",
+      "alibaba",
+      "minimax"
+     ]
+    },
+    {
+     "name": "pipeline",
+     "param": "option",
+     "opts": [
+      "--pipeline"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Pipeline profile. qwen-zimage (DEFAULT, Apache-2.0) = Qwen-Image-2512 + Lightning + Canny, followed by SAM-masked Z-Image face repair; qwen21-zimage (NON-COMMERCIAL / PERSONAL & RESEARCH USE ONLY under the Qwen Research License) = Qwen-Image-2.1 + texture-fix VAE + Canny + the same Z-Image face stage; sdxl-zimage = the same recipe and the same face stage on an SDXL global pass, which needs more denoise; chroma-zimage = the same face stage on an Apache-2.0 Chroma1 global pass; auto = pick the commercial-safe engine from the provenance (sdxl-zimage for Google, chroma-zimage for Microsoft, qwen-zimage for OpenAI/Meta/unknown). All are CUDA-ONLY -- install the qwen-zimage extra. There is no CPU or MPS profile for invisible-watermark removal.",
+     "hidden": false,
+     "default": "qwen-zimage",
+     "kind": "choice",
+     "choices": [
+      "qwen-zimage",
+      "qwen21-zimage",
+      "sdxl-zimage",
+      "chroma-zimage",
+      "auto"
+     ]
+    },
+    {
+     "name": "seed",
+     "param": "option",
+     "opts": [
+      "--seed"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Random seed for reproducibility. Default 0: all profiles are certified at a fixed seed, because SynthID removal near the strength floor is seed-dependent.",
+     "hidden": false,
+     "default": null,
+     "kind": "int"
+    },
+    {
+     "name": "hf_token",
+     "param": "option",
+     "opts": [
+      "--hf-token"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Hugging Face API token.",
+     "hidden": false,
+     "default": null,
+     "kind": "str"
+    },
+    {
+     "name": "max_resolution",
+     "param": "option",
+     "opts": [
+      "--max-resolution"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Cap long side (px) before diffusion; 0 = native and preserves the most detail. Raise only on GPU OOM.",
+     "hidden": false,
+     "default": 0,
+     "kind": "int"
+    },
+    {
+     "name": "controlnet_scale",
+     "param": "option",
+     "opts": [
+      "--controlnet-scale"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Canny ControlNet conditioning scale on the global stage (structure/text preservation strength). Higher = closer to original structure.",
+     "hidden": false,
+     "default": 1.0,
+     "kind": "float"
+    },
+    {
+     "name": "adaptive_polish",
+     "param": "option",
+     "opts": [
+      "--adaptive-polish"
+     ],
+     "secondary": [
+      "--no-adaptive-polish"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Restore the input's detail level after removal (capped unsharp + edge-masked grain targeting the input's sharpness, sparing text), countering the over-smoothed look. Unset follows the profile: ON for sdxl-zimage, OFF for qwen-zimage, whose upstream-matching output is left unchanged. It self-limits where there is no detail deficit (text/flat graphics).",
+     "hidden": false,
+     "default": null,
+     "kind": "bool"
+    },
+    {
+     "name": "tile",
+     "param": "option",
+     "opts": [
+      "--tile"
+     ],
+     "secondary": [
+      "--no-tile"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Process large images in overlapping tiles instead of one forward pass. This keeps the input's native dimensions instead of applying --max-resolution, but still regenerates every tile. Engages only when the long side exceeds --tile-size. Default off.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "tile_size",
+     "param": "option",
+     "opts": [
+      "--tile-size"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Tile dimension in px for --tile. Default 1024.",
+     "hidden": false,
+     "default": 1024,
+     "kind": "int"
+    },
+    {
+     "name": "tile_overlap",
+     "param": "option",
+     "opts": [
+      "--tile-overlap"
+     ],
+     "secondary": [],
+     "flag": false,
+     "multiple": false,
+     "required": false,
+     "help": "Overlap between adjacent tiles in px (feather-blended, no seam). Default 128.",
+     "hidden": false,
+     "default": 128,
+     "kind": "int"
+    },
+    {
+     "name": "force",
+     "param": "option",
+     "opts": [
+      "--force"
+     ],
+     "secondary": [
+      "--no-force"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Run the diffusion scrub even when no invisible AI watermark is locally detectable. Default: skip it (regeneration only degrades a clean image; a skip never claims the image is watermark-free -- this package has no local SynthID pixel decoder).",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    },
+    {
+     "name": "cpu_offload",
+     "param": "option",
+     "opts": [
+      "--cpu-offload"
+     ],
+     "secondary": [
+      "--no-cpu-offload"
+     ],
+     "flag": true,
+     "multiple": false,
+     "required": false,
+     "help": "Offload model components to CPU between CUDA calls instead of keeping the whole pipeline in VRAM, at the cost of speed. Forces the face stack to offload instead of using automatic residency, on every profile. It reaches the global stack of qwen-zimage, qwen21-zimage, and sdxl-zimage, which also stream theirs automatically on a card too small to hold it; chroma-zimage keeps its global stack resident either way.",
+     "hidden": false,
+     "default": false,
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "path": [
+    "mcp"
+   ],
+   "help": "Run a Model Context Protocol server on stdin/stdout.\n\n    Exposes identify, remove and batch as MCP tools for agent clients. Each tool\n    runs one command of this CLI, so results and exit codes match it. Start it as\n    `uvx remove-ai-watermarks mcp` from the client's server configuration.",
+   "short": "Run a Model Context Protocol server on stdin/stdout.",
+   "params": []
+  }
+ ]
+}
